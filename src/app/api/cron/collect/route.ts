@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { collectTrending } from "@/lib/collectors";
 import { sendWebhookNotifications } from "@/lib/notifications/webhook";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { repositories, trendingSnapshots } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 
-export const maxDuration = 60;
-
 export async function GET(request: NextRequest) {
+  const db = getDb();
   const authHeader = request.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

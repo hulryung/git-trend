@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import {
   repositories,
   analyses,
@@ -12,6 +12,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ owner: string; name: string }> }
 ) {
+  const db = getDb();
   const { owner, name } = await params;
   const fullName = `${owner}/${name}`;
 

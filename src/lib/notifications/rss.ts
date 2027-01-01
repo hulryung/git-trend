@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { repositories, trendingSnapshots, analyses } from "@/lib/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 
@@ -8,8 +8,9 @@ interface RSSOptions {
 }
 
 export async function generateRSS(options: RSSOptions): Promise<string> {
+  const db = getDb();
   const period = options.period || "daily";
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://trend.hulryung.com";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://git-trend.hulryung.workers.dev";
 
   const conditions = [eq(trendingSnapshots.period, period)];
 

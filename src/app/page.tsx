@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { repositories, trendingSnapshots, analyses } from "@/lib/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { TrendingList } from "@/components/trending-list";
@@ -12,6 +12,7 @@ interface PageProps {
 
 export default async function HomePage({ searchParams }: PageProps) {
   const { period = "daily", language, date } = await searchParams;
+  const db = getDb();
 
   // Get all available dates for this period (newest first)
   const allDates = await db

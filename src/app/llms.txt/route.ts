@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
   const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://trend.hulryung.com";
+    process.env.NEXT_PUBLIC_APP_URL || "https://git-trend.hulryung.workers.dev";
 
   const content = `# git-trend
 

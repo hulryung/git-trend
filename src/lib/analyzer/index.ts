@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { repositories, analyses } from "@/lib/db/schema";
 import { eq, sql, isNull, or, lt } from "drizzle-orm";
 import { extractRepoContent } from "./repo-content";
@@ -9,6 +9,12 @@ function sleep(ms: number) {
 }
 
 export async function runAnalysisBatch(limit = 5) {
+  if (!process.env.REPLICATE_API_TOKEN) {
+    console.warn("[analyzer] REPLICATE_API_TOKEN is not set, skipping");
+    return { total: 0, success: 0, failed: 0, errors: [] };
+  }
+
+  const db = getDb();
   const sevenDaysAgo = new Date(
     Date.now() - 7 * 24 * 60 * 60 * 1000
   ).toISOString();
