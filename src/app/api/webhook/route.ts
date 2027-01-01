@@ -1,21 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { webhookSubscriptions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 
-const UNAUTHORIZED = NextResponse.json(
-  { error: "Unauthorized" },
-  { status: 401 }
-);
+function unauthorized() {
+  return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+}
 
 function isAuthorized(request: NextRequest) {
   const password = process.env.ADMIN_PASSWORD;
-  if (!password) return true;
+  if (!password) return false;
   return request.headers.get("x-admin-password") === password;
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAuthorized(request)) return UNAUTHORIZED;
+  const db = getDb();
+  if (!isAuthorized(request)) return unauthorized();
   const subs = await db
     .select()
     .from(webhookSubscriptions)
@@ -24,6 +24,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const db = getDb();
   const body = await request.json();
   const { url, platform, filters, language } = body;
 
@@ -50,7 +51,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!isAuthorized(request)) return UNAUTHORIZED;
+  const db = getDb();
+  if (!isAuthorized(request)) return unauthorized();
 
   const body = await request.json();
   const { id, isActive } = body;
@@ -72,7 +74,8 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!isAuthorized(request)) return UNAUTHORIZED;
+  const db = getDb();
+  if (!isAuthorized(request)) return unauthorized();
 
   const body = await request.json();
   const { id } = body;

@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://trend.hulryung.com";
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://git-trend.hulryung.workers.dev";
 
 export const metadata: Metadata = {
   title: {

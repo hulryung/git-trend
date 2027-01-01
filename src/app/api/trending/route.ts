@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { repositories, trendingSnapshots, analyses } from "@/lib/db/schema";
 import { eq, desc, and, sql } from "drizzle-orm";
 
 export async function GET(request: NextRequest) {
+  const db = getDb();
   const searchParams = request.nextUrl.searchParams;
   const period = searchParams.get("period") || "daily";
   const language = searchParams.get("language");

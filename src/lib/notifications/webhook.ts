@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { webhookSubscriptions, analyses, repositories } from "@/lib/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import type { TrendingRepo } from "@/types";
@@ -12,6 +12,7 @@ export async function sendWebhookNotifications(
   repos: TrendingRepo[],
   date: string
 ) {
+  const db = getDb();
   const subs = await db
     .select()
     .from(webhookSubscriptions)

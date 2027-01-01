@@ -20,11 +20,11 @@ GitHub Trending 레포지토리를 자동 수집하고, AI(Claude 4 Sonnet via R
 | Framework | Next.js 16 (App Router) |
 | Language | TypeScript |
 | UI | Tailwind CSS v4 + shadcn/ui |
-| DB | Drizzle ORM + Turso (SQLite) |
+| DB | Drizzle ORM + Cloudflare D1 (SQLite) |
 | AI | Replicate API (anthropic/claude-4-sonnet) |
 | Scraping | Cheerio |
 | Chart | Recharts |
-| Deploy | Vercel |
+| Deploy | Cloudflare Workers (OpenNext) |
 
 ## 시작하기
 
@@ -39,23 +39,20 @@ npm install
 ### 2. 환경변수 설정
 
 ```bash
-cp .env.example .env.local
+cp .dev.vars.example .dev.vars
 ```
 
-`.env.local`을 열고 아래 값을 채워주세요:
+| 이름 | 용도 |
+|------|------|
+| `CRON_SECRET` | 수집·분석 엔드포인트 보호. 없으면 모든 요청을 거부합니다 (필수) |
+| `ADMIN_PASSWORD` | Webhook 관리 인증. 없으면 목록 조회·변경·삭제를 거부합니다 |
+| `REPLICATE_API_TOKEN` | AI 분석. 없으면 분석을 건너뜁니다 |
+| `GITHUB_TOKEN` | GitHub API rate limit 완화 (권장) |
 
-```
-REPLICATE_API_TOKEN=r8_xxx        # Replicate API 토큰 (필수)
-GITHUB_TOKEN=ghp_xxx              # GitHub PAT (권장, rate limit 완화)
-TURSO_DATABASE_URL=file:local.db  # 로컬 개발 시 그대로 사용
-CRON_SECRET=dev-secret            # 크론 엔드포인트 보호용
-ADMIN_PASSWORD=admin-secret       # Webhook 관리 인증용
-```
-
-### 3. DB 마이그레이션
+### 3. 로컬 DB 마이그레이션
 
 ```bash
-npx drizzle-kit push
+npm run db:migrate:local
 ```
 
 ### 4. 개발 서버 실행
@@ -108,16 +105,22 @@ src/
 └── components/             # React 컴포넌트
 ```
 
-## Vercel 배포
+## Cloudflare 배포
 
 ```bash
-vercel deploy
+npm run db:migrate                          # D1 마이그레이션
+npx wrangler secret put CRON_SECRET         # 나머지 환경변수도 같은 방법으로 등록
+npm run deploy
 ```
 
-환경변수를 Vercel 대시보드에서 설정하면 크론이 자동으로 동작합니다:
+사이트 주소를 바꾸려면 빌드할 때 `NEXT_PUBLIC_APP_URL`을 지정하세요. 기본값은 `https://git-trend.hulryung.workers.dev`입니다.
+
+크론은 `wrangler.jsonc`에 있고, `worker.ts`가 각 크론을 아래 경로로 연결합니다:
 
 - `/api/cron/collect` — 매일 KST 07:00
 - `/api/cron/analyze` — 매일 KST 08:00
+
+Workers 런타임에서 미리 확인하려면 `npm run preview`를 실행하세요.
 
 ## License
 

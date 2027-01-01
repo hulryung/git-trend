@@ -1,10 +1,9 @@
-import { drizzle } from "drizzle-orm/libsql";
-import { createClient } from "@libsql/client";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./schema";
 
-const client = createClient({
-  url: process.env.TURSO_DATABASE_URL ?? "file:local.db",
-  authToken: process.env.TURSO_AUTH_TOKEN,
-});
-
-export const db = drizzle(client, { schema });
+// The D1 binding only exists while a request is being handled, so call this
+// inside handlers and components, not at module scope.
+export function getDb() {
+  return drizzle(getCloudflareContext().env.DB, { schema });
+}

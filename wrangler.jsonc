@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "git-trend",
+  "account_id": "622e13db88664b73b0b4ae65912dcbde",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "git-trend",
+      "database_id": "b42abcfc-1514-4e62-ab19-5205925b3d77",
+      "migrations_dir": "src/lib/db/migrations"
+    }
+  ],
+  // UTC. Each cron is mapped to a route in worker.ts.
+  "triggers": {
+    "crons": ["0 22 * * *", "0 23 * * *"]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

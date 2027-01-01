@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import {
   repositories,
   analyses,
@@ -30,6 +30,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { owner, name } = await params;
+  const db = getDb();
   const fullName = `${owner}/${name}`;
 
   const repo = await db
@@ -65,6 +66,7 @@ export async function generateMetadata({
 
 export default async function RepoDetailPage({ params }: PageProps) {
   const { owner, name } = await params;
+  const db = getDb();
   const fullName = `${owner}/${name}`;
 
   const repo = await db

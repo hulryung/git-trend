@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local development.
+CRON_SECRET=dev-secret
+ADMIN_PASSWORD=dev-admin
+# REPLICATE_API_TOKEN=r8_xxx
+# GITHUB_TOKEN=ghp_xxx
